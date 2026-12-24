@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Verify.OfficeOpenXml.Tests\**\*.cs" Exclude="..\Verify.OfficeOpenXml.Tests\obj\**\*.cs;..\Verify.OfficeOpenXml.Tests\bin\**\*.cs;..\Verify.OfficeOpenXml.Tests\ModuleInitializer.cs;..\Verify.OfficeOpenXml.Tests\GlobalUsings.cs;..\Verify.OfficeOpenXml.Tests\WordUnitTests.cs;..\Verify.OfficeOpenXml.Tests\ExcelUnitTests.cs;..\Verify.OfficeOpenXml.Tests\ExcelConvertBranchTests.cs;..\Verify.OfficeOpenXml.Tests\PowerpointUnitTests.cs" LinkBase="Tests" />
+    <None Include="..\Verify.OfficeOpenXml.Tests\sample.*;..\Verify.OfficeOpenXml.Tests\sample_*.xlsx" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Verify.TUnit" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Argon" />
+    <PackageReference Include="DiffEngine" />
+    <PackageReference Include="EmptyFiles" />
+    <PackageReference Include="SimpleInfoName" />
+    <PackageReference Include="Verify" />
+    <PackageReference Include="OfficeOpenXml" />
+    <PackageReference Include="Morph.Skia" />
+    <ProjectReference Include="..\Verify.OfficeOpenXml\Verify.OfficeOpenXml.csproj" />
+    <PackageReference Include="ProjectDefaults" PrivateAssets="all" />
+    <PackageReference Include="ProjectFiles" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

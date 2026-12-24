@@ -1,0 +1,19 @@
+﻿{
+  Document: {
+    Sheets: [
+      {
+        Name: Sheet1,
+        Columns: [
+          {
+            Name: Value,
+            Width: 18.0,
+            ContainsRichText: false,
+            RequiredHighlight: false
+          }
+        ]
+      }
+    ],
+    WorksheetCount: 1,
+    Date1904: true
+  }
+}

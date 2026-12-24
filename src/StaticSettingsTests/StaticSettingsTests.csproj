@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Verify.TUnit" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Argon" />
+    <PackageReference Include="DiffEngine" />
+    <PackageReference Include="EmptyFiles" />
+    <PackageReference Include="SimpleInfoName" />
+    <PackageReference Include="Verify" />
+    <PackageReference Include="OfficeOpenXml" />
+    <ProjectReference Include="..\Verify.OfficeOpenXml\Verify.OfficeOpenXml.csproj" />
+    <PackageReference Include="ProjectDefaults" PrivateAssets="all" />
+    <PackageReference Include="ProjectFiles" PrivateAssets="all" />
+
+    <None Include="..\Verify.OfficeOpenXml.Tests\sample.xlsx" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Verify.OfficeOpenXml.Tests\sample.docx" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
