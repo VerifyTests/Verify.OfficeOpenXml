@@ -17,8 +17,12 @@ on:
         required: false
         type: string
 
+# Listing the milestones and their issues and pull requests needs the two read permissions while the
+# repository is private. A public repository allows those reads without them.
 permissions:
   contents: write
+  issues: read
+  pull-requests: read
 
 jobs:
   sync-release:
