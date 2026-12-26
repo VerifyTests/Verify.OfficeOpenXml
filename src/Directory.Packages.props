@@ -5,10 +5,10 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="DeterministicIoPackaging" Version="1.1.0" />
-    <PackageVersion Include="OfficeOpenXml" Version="1.0.0" />
-    <PackageVersion Include="Morph" Version="1.48.1" />
-    <PackageVersion Include="Morph.Skia" Version="1.48.1" />
-    <PackageVersion Include="Morph.ImageSharp" Version="1.48.1" />
+    <PackageVersion Include="OfficeOpenXml" Version="0.2.0" />
+    <PackageVersion Include="Morph" Version="2.0.0" />
+    <PackageVersion Include="Morph.Skia" Version="2.0.0" />
+    <PackageVersion Include="Morph.ImageSharp" Version="2.0.0" />
     <PackageVersion Include="MarkdownSnippets.MsBuild" Version="31.0.0" />
     <PackageVersion Include="TUnit" Version="1.95.10" />
     <PackageVersion Include="Polyfill" Version="12.1.0" />
