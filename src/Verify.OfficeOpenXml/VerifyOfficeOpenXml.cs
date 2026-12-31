@@ -68,20 +68,32 @@ public static partial class VerifyOfficeOpenXml
         VerifierSettings.RegisterFileConverter<PresentationDocument>((document, _) => ToPackage(document, "pptx"));
     }
 
-    /// <summary>
-    /// Whether rendering will produce PNG targets. Always false below <c>net10.0</c>, where the Morph
-    /// integration is compiled out, and false when the verification excludes the page images, with
-    /// <c>ExcludeDerivedTargets("png")</c>. Cloning the source package is only worth it for the
-    /// deterministic binary target or for rendering, so each converter checks this before cloning.
-    /// </summary>
-    // ReSharper disable once UnusedParameter.Local
-    static bool RenderingEnabled(PagedConversion conversion) =>
 #if NET10_0_OR_GREATER
+    /// <summary>
+    /// Whether rendering will produce PNG targets. False when no Morph backend is referenced, and when
+    /// the verification excludes the page images, with <c>ExcludeDerivedTargets("png")</c>.
+    /// </summary>
+    static bool RenderingEnabled(PagedConversion conversion) =>
         MorphRenderer.Enabled &&
         conversion.IncludeImages;
-#else
-        false;
 #endif
+
+    /// <summary>
+    /// The package is read more than once: as a document, to build the deterministic package, and to
+    /// render. Verify passes on the stream it was given, which may not be able to seek.
+    /// </summary>
+    static Stream Seekable(Stream stream)
+    {
+        if (stream.CanSeek)
+        {
+            return stream;
+        }
+
+        var copy = new MemoryStream();
+        stream.CopyTo(copy);
+        copy.Position = 0;
+        return copy;
+    }
 
     /// <summary>
     /// Verify runs the stream converter registered for <paramref name="extension" /> over the target returned

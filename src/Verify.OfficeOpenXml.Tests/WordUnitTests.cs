@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using OfficeOpenXml.CustomProperties;
 using OfficeOpenXml.VariantTypes;
 using WordFont = OfficeOpenXml.Wordprocessing.Font;
@@ -365,5 +366,19 @@ public class WordUnitTests
         };
         prop.Append(value);
         return prop;
+    }
+
+    // Verify passes on the stream it is given, and one such as this can only be read once
+    [Test]
+    public Task StreamThatCannotSeek()
+    {
+        var compressed = new MemoryStream();
+        using (var gzip = new GZipStream(compressed, CompressionMode.Compress, leaveOpen: true))
+        {
+            gzip.Write(ProjectFiles.sample_docx.ReadAllBytes());
+        }
+
+        compressed.Position = 0;
+        return Verify(new GZipStream(compressed, CompressionMode.Decompress), "docx");
     }
 }

@@ -12,6 +12,7 @@ public static partial class VerifyOfficeOpenXml
 {
     static ConversionResult ConvertWord(Stream stream, IReadOnlyDictionary<string, object> settings)
     {
+        stream = Seekable(stream);
         using var document = WordprocessingDocument.Open(
             stream,
             false,
@@ -19,11 +20,7 @@ public static partial class VerifyOfficeOpenXml
             {
                 AutoSave = false
             });
-        return ConvertWord(document, settings);
-    }
 
-    static ConversionResult ConvertWord(WordprocessingDocument document, IReadOnlyDictionary<string, object> settings)
-    {
         // Names the pages, places the text, and says which of them the verification wants
         var conversion = new PagedConversion(settings)
         {
@@ -40,34 +37,23 @@ public static partial class VerifyOfficeOpenXml
         }
 
         // Building the deterministic docx is expensive, so skip it when the docx target is excluded.
-        var buildDeterministic = !settings.IsTargetExcluded("docx");
-        var render = RenderingEnabled(conversion);
-
-        using var sourceStream = new MemoryStream();
-        if (buildDeterministic ||
-            render ||
-            pageText)
-        {
-            document.Clone(sourceStream);
-            sourceStream.Position = 0;
-        }
-
         // ReSharper disable once TooWideLocalVariableScope
         // ReSharper disable once RedundantAssignment
         Stream? deterministic = null;
-        if (buildDeterministic)
+        if (!settings.IsTargetExcluded("docx"))
         {
-            deterministic = DeterministicPackage.Convert(sourceStream);
+            deterministic = DeterministicPackage.Convert(stream);
             conversion.Source(new("docx", deterministic));
         }
 
 #if NET10_0_OR_GREATER
         // Rendering needs a package stream. Reuse the deterministic docx when built; otherwise render
-        // from the raw clone (DeterministicPackage only normalizes zip container metadata, not content,
-        // so the rendered pixels are the same either way).
-        if (render)
+        // from the source. DeterministicPackage also rewrites content: it renumbers ids and removes or
+        // replaces volatile values such as authors, dates and password hashes. None of that is layout, so
+        // the pages should look the same either way, unless one displays such a value.
+        if (RenderingEnabled(conversion))
         {
-            conversion.AddImages(MorphRenderer.RenderWord(deterministic ?? sourceStream));
+            conversion.AddImages(MorphRenderer.RenderWord(deterministic ?? stream));
         }
 
         if (pageText)
@@ -75,7 +61,7 @@ public static partial class VerifyOfficeOpenXml
             // An entry for every page, so the count is there when no page is drawn. A page with
             // both an image and text is added twice, once for each. They are the one page to
             // PagedConversion, which goes by the number.
-            var texts = MorphRenderer.WordPageTexts(deterministic ?? sourceStream);
+            var texts = MorphRenderer.WordPageTexts(deterministic ?? stream);
             foreach (var number in conversion.Pages(texts.Count))
             {
                 conversion.AddPage(number, text: texts[number - 1]);
