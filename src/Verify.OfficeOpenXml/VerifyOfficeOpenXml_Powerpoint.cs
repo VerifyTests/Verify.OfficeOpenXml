@@ -8,15 +8,12 @@ public static partial class VerifyOfficeOpenXml
 {
     static ConversionResult ConvertPowerpoint(Stream stream, IReadOnlyDictionary<string, object> settings)
     {
+        stream = Seekable(stream);
         using var document = PresentationDocument.Open(stream, false, new()
         {
             AutoSave = false
         });
-        return ConvertPowerpoint(document, settings);
-    }
 
-    static ConversionResult ConvertPowerpoint(PresentationDocument document, IReadOnlyDictionary<string, object> settings)
-    {
         // Names the pages, places their text, and says which pages and which of their outputs the
         // verification wants
         var conversion = new PagedConversion(settings)
@@ -27,34 +24,24 @@ public static partial class VerifyOfficeOpenXml
 
         // Building the deterministic pptx is expensive, so skip it when the pptx target is excluded.
         // The text and info are extracted from the document, so they are unaffected.
-        var buildDeterministic = !settings.IsTargetExcluded("pptx");
-        var render = RenderingEnabled(conversion);
-
-        using var sourceStream = new MemoryStream();
-        if (buildDeterministic ||
-            render)
-        {
-            document.Clone(sourceStream);
-            sourceStream.Position = 0;
-        }
-
         // ReSharper disable once TooWideLocalVariableScope
         // ReSharper disable once RedundantAssignment
         Stream? deterministic = null;
-        if (buildDeterministic)
+        if (!settings.IsTargetExcluded("pptx"))
         {
-            deterministic = DeterministicPackage.Convert(sourceStream);
+            deterministic = DeterministicPackage.Convert(stream);
             conversion.Source(new("pptx", deterministic));
         }
 
         IReadOnlyList<byte[]>? images = null;
 #if NET10_0_OR_GREATER
         // Rendering needs a package stream. Reuse the deterministic pptx when built; otherwise render
-        // from the raw clone (DeterministicPackage only normalizes zip container metadata, not content,
-        // so the rendered pixels are the same either way).
-        if (render)
+        // from the source. DeterministicPackage also rewrites content: it renumbers ids and removes or
+        // replaces volatile values such as authors, dates and password hashes. None of that is layout, so
+        // the pages should look the same either way, unless one displays such a value.
+        if (RenderingEnabled(conversion))
         {
-            images = MorphRenderer.RenderPowerpoint(deterministic ?? sourceStream);
+            images = MorphRenderer.RenderPowerpoint(deterministic ?? stream);
         }
 #endif
 

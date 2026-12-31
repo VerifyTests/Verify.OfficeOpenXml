@@ -10,15 +10,12 @@ public static partial class VerifyOfficeOpenXml
 {
     static ConversionResult ConvertExcel(Stream stream, IReadOnlyDictionary<string, object> settings)
     {
+        stream = Seekable(stream);
         using var document = SpreadsheetDocument.Open(stream, false, new()
         {
             AutoSave = false
         });
-        return ConvertExcel(document, settings);
-    }
 
-    static ConversionResult ConvertExcel(SpreadsheetDocument document, IReadOnlyDictionary<string, object> settings)
-    {
         // Reading the sheets is the expensive part of a workbook with no rendering, so skip it when
         // the verification excludes them, with ExcludeDerivedTargets("csv").
         List<(StringBuilder Csv, string Name)> sheets = [];
@@ -70,23 +67,12 @@ public static partial class VerifyOfficeOpenXml
 
         // Building the deterministic xlsx is expensive, so skip it when the xlsx target is excluded.
         // The csv sheets and info are extracted from the document, so they are unaffected.
-        var buildDeterministic = !settings.IsTargetExcluded("xlsx");
-        var render = RenderingEnabled(conversion);
-
-        using var sourceStream = new MemoryStream();
-        if (buildDeterministic ||
-            render)
-        {
-            document.Clone(sourceStream);
-            sourceStream.Position = 0;
-        }
-
         // ReSharper disable once TooWideLocalVariableScope
         // ReSharper disable once RedundantAssignment
         Stream? deterministic = null;
-        if (buildDeterministic)
+        if (!settings.IsTargetExcluded("xlsx"))
         {
-            deterministic = DeterministicPackage.Convert(sourceStream);
+            deterministic = DeterministicPackage.Convert(stream);
             conversion.Source(new("xlsx", deterministic));
         }
 
@@ -99,11 +85,12 @@ public static partial class VerifyOfficeOpenXml
 
 #if NET10_0_OR_GREATER
         // Rendering needs a package stream. Reuse the deterministic xlsx when built; otherwise render
-        // from the raw clone (DeterministicPackage only normalizes zip container metadata, not content,
-        // so the rendered pixels are the same either way).
-        if (render)
+        // from the source. DeterministicPackage also rewrites content: it renumbers ids and removes or
+        // replaces volatile values such as authors, dates and password hashes. None of that is layout, so
+        // the pages should look the same either way, unless one displays such a value.
+        if (RenderingEnabled(conversion))
         {
-            conversion.AddImages(MorphRenderer.RenderExcel(WithEverySheetVisible(document, deterministic ?? sourceStream)));
+            conversion.AddImages(MorphRenderer.RenderExcel(WithEverySheetVisible(document, deterministic ?? stream)));
         }
 #endif
 
